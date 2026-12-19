@@ -33,5 +33,5 @@ form.addEventListener("submit", function (event) {
   result.textContent =
     "After " + years + " years you'd have " + money.format(balance) +
     ". You put in " + money.format(contributed) +
-    ", and " + money.format(growth) + " of that is growth.";
+    ", and " + money.format(growth) + " of that is growth. Kya karenge itni dhan rashi ka?";
 });
