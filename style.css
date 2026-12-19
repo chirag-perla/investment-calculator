@@ -1,0 +1,63 @@
+/* 1. Page basics: font, background colour, and a comfortable reading width */
+body {
+  font-family: system-ui, -apple-system, sans-serif;
+  background: #f4f6f8;
+  color: #1f2937;
+  max-width: 480px;
+  margin: 40px auto;   /* "auto" on left and right centres the page */
+  padding: 0 16px;
+}
+
+h1 {
+  text-align: center;
+}
+
+/* 2. The form becomes a white card, with fields stacked in a column */
+#calc-form {
+  background: white;
+  padding: 24px;
+  border-radius: 12px;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+label {
+  font-weight: 600;
+  margin-top: 8px;
+}
+
+input {
+  padding: 10px;
+  font-size: 16px;
+  font-family: inherit; /* use the page font, not the browser default */
+  border: 1px solid #cbd5e1;
+  border-radius: 8px;
+}
+
+/* 3. The button: green, full width, and a darker green on hover */
+button {
+  margin-top: 16px;
+  padding: 12px;
+  font-size: 16px;
+  font-family: inherit; /* use the page font, not the browser default */
+  font-weight: 600;
+  color: white;
+  background: #059669;
+  border: none;
+  border-radius: 8px;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #047857;
+}
+
+/* 4. The answer box */
+#result {
+  margin-top: 20px;
+  font-size: 18px;
+  line-height: 1.5;
+  text-align: center;
+}
