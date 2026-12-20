@@ -2,7 +2,7 @@
 // Give it the four inputs and it returns the final balance, how much
 // you put in, and how much of the balance is growth.
 function calculateGrowth(initial, monthly, yearlyRate, years) {
-  const monthlyRate = yearlyRate / 100 / 12;
+  const monthlyRate = yearlyRate / 100 / 10;
   let balance = initial;
   for (let month = 1; month <= years * 12; month++) {
     balance = balance * (1 + monthlyRate); // add this month's growth
