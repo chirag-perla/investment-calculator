@@ -12,26 +12,17 @@ form.addEventListener("submit", function (event) {
   const yearlyRate = Number(document.getElementById("rate").value);
   const years = Number(document.getElementById("years").value);
 
-  // 4. Grow the money one month at a time
-  const monthlyRate = yearlyRate / 100 / 12;
-  let balance = initial;
-  for (let month = 1; month <= years * 12; month++) {
-    balance = balance * (1 + monthlyRate); // add this month's growth
-    balance = balance + monthly;           // then add this month's contribution
-  }
+  // 4. Do the maths (calculateGrowth lives in calculator.js)
+  const answer = calculateGrowth(initial, monthly, yearlyRate, years);
 
-  // 5. Split the total into money you put in and money the market made
-  const contributed = initial + monthly * years * 12;
-  const growth = balance - contributed;
-
-  // 6. Format as dollars and show it on the page
+  // 5. Format as dollars and show it on the page
   const money = new Intl.NumberFormat("en-US", {
     style: "currency",
     currency: "USD",
     maximumFractionDigits: 0,
   });
   result.textContent =
-    "After " + years + " years you'd have " + money.format(balance) +
-    ". You put in " + money.format(contributed) +
-    ", and " + money.format(growth) + " of that is growth. Kya karenge itni dhan rashi ka?";
+    "After " + years + " years you'd have " + money.format(answer.balance) +
+    ". You put in " + money.format(answer.contributed) +
+    ", and " + money.format(answer.growth) + " of that is growth. Kya karenge itni dhan rashi ka?";
 });
