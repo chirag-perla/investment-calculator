@@ -1,28 +1,83 @@
-// 1. Find the form and the result box on the page, using their ids
+// Where the backend lives. On the live site, use the Render server.
+// Anywhere else (your Mac), use the server running on your own computer.
+// Replace YOUR-SERVICE with your Render service's name.
+const API_URL = location.hostname.endsWith("github.io")
+  ? "https://YOUR-SERVICE.onrender.com"
+  : "http://localhost:3000";
+
 const form = document.getElementById("calc-form");
 const result = document.getElementById("result");
+const saveForm = document.getElementById("save-form");
+const saveStatus = document.getElementById("save-status");
+const list = document.getElementById("scenario-list");
 
-// 2. Run this code whenever the Calculate button submits the form
+const money = new Intl.NumberFormat("en-US", {
+  style: "currency",
+  currency: "USD",
+  maximumFractionDigits: 0,
+});
+
+// Read the four boxes. Both forms need this, so it's a function.
+function readInputs() {
+  return {
+    initial: Number(document.getElementById("initial").value),
+    monthly: Number(document.getElementById("monthly").value),
+    rate: Number(document.getElementById("rate").value),
+    years: Number(document.getElementById("years").value),
+  };
+}
+
+// 1. Calculate: same as before, all in the browser
 form.addEventListener("submit", function (event) {
-  event.preventDefault(); // stop the browser from reloading the page
-
-  // 3. Read what the user typed. Inputs give text, so convert to numbers
-  const initial = Number(document.getElementById("initial").value);
-  const monthly = Number(document.getElementById("monthly").value);
-  const yearlyRate = Number(document.getElementById("rate").value);
-  const years = Number(document.getElementById("years").value);
-
-  // 4. Do the maths (calculateGrowth lives in calculator.js)
-  const answer = calculateGrowth(initial, monthly, yearlyRate, years);
-
-  // 5. Format as dollars and show it on the page
-  const money = new Intl.NumberFormat("en-US", {
-    style: "currency",
-    currency: "USD",
-    maximumFractionDigits: 0,
-  });
+  event.preventDefault();
+  const inputs = readInputs();
+  const answer = calculateGrowth(inputs.initial, inputs.monthly, inputs.rate, inputs.years);
   result.textContent =
-    "After " + years + " years you'd have " + money.format(answer.balance) +
+    "After " + inputs.years + " years you'd have " + money.format(answer.balance) +
     ". You put in " + money.format(answer.contributed) +
     ", and " + money.format(answer.growth) + " of that is growth. Kya karenge itni dhan rashi ka?";
 });
+
+// 2. Load saved scenarios from the backend and show them in the list
+async function loadScenarios() {
+  saveStatus.textContent = "Loading saved scenarios (the free server can take a minute to wake up)...";
+  try {
+    const response = await fetch(API_URL + "/api/scenarios"); // GET request
+    const scenarios = await response.json();
+    list.innerHTML = ""; // clear the old list
+    for (const s of scenarios) {
+      const item = document.createElement("li");
+      // textContent, never innerHTML, for anything a user typed:
+      // it shows the text as text, so nobody can inject code into the page.
+      item.textContent = s.name + ": " + money.format(s.initial) + " + " + money.format(s.monthly) +
+        "/month at " + s.rate + "% for " + s.years + " years = " + money.format(s.balance);
+      list.appendChild(item);
+    }
+    saveStatus.textContent = scenarios.length === 0 ? "Nothing saved yet." : "";
+  } catch (error) {
+    saveStatus.textContent = "Couldn't reach the server. Is it running?";
+  }
+}
+
+// 3. Save: send the current numbers plus a name to the backend
+saveForm.addEventListener("submit", async function (event) {
+  event.preventDefault();
+  const body = readInputs();
+  body.name = document.getElementById("scenario-name").value;
+
+  saveStatus.textContent = "Saving...";
+  try {
+    const response = await fetch(API_URL + "/api/scenarios", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(body), // turn the object into JSON text
+    });
+    if (!response.ok) throw new Error("Server said " + response.status);
+    document.getElementById("scenario-name").value = "";
+    await loadScenarios(); // refresh the list so the new one appears
+  } catch (error) {
+    saveStatus.textContent = "Saving failed: " + error.message;
+  }
+});
+
+loadScenarios(); // fill the list as soon as the page opens

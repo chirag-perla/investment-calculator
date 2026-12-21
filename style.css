@@ -8,12 +8,17 @@ body {
   padding: 0 16px;
 }
 
-h1 {
+h1,
+h2 {
   text-align: center;
 }
 
-/* 2. The form becomes a white card, with fields stacked in a column */
-#calc-form {
+h2 {
+  margin-top: 40px;
+}
+
+/* 2. Each form becomes a white card, with fields stacked in a column */
+form {
   background: white;
   padding: 24px;
   border-radius: 12px;
@@ -60,4 +65,22 @@ button:hover {
   font-size: 18px;
   line-height: 1.5;
   text-align: center;
+}
+
+/* 5. Saved scenarios */
+#save-status {
+  text-align: center;
+  color: #64748b;
+}
+
+#scenario-list {
+  padding: 0;
+  list-style: none;   /* no bullet points */
+}
+
+#scenario-list li {
+  background: white;
+  padding: 12px 16px;
+  margin-bottom: 8px;
+  border-radius: 8px;
 }
