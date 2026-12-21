@@ -2,7 +2,7 @@
 // Anywhere else (your Mac), use the server running on your own computer.
 // Replace YOUR-SERVICE with your Render service's name.
 const API_URL = location.hostname.endsWith("github.io")
-  ? "https://YOUR-SERVICE.onrender.com"
+  ? "https://investment-calculator-bekp.onrender.com"
   : "http://localhost:3000";
 
 const form = document.getElementById("calc-form");
