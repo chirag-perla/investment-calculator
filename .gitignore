@@ -1,0 +1,4 @@
+# Downloaded packages: anyone can recreate them with "npm install"
+node_modules/
+# Secrets like database passwords: never commit these
+.env
