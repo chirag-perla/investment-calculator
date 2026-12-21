@@ -1,10 +1,16 @@
 // Our backend: a small web server that answers requests at /api/...
 const express = require("express");
+const cors = require("cors");
 const { Pool } = require("pg");
 const { calculateGrowth } = require("../calculator.js"); // reuse the same tested maths
 
 const app = express();
 app.use(express.json()); // let us read JSON sent in request bodies
+
+// CORS: browsers only let a page call an API on a *different* address if the
+// API says that page is allowed. On Render, ALLOWED_ORIGIN is set to your
+// GitHub Pages address. On your Mac it's unset, so "*" allows any page.
+app.use(cors({ origin: process.env.ALLOWED_ORIGIN || "*" }));
 
 // A "pool" keeps a few connections to the database open and shares them.
 // The address and password come from the DATABASE_URL setting, never from the code.
