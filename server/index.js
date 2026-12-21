@@ -1,27 +1,28 @@
 // Our backend: a small web server that answers requests at /api/...
 const express = require("express");
+const { Pool } = require("pg");
 const { calculateGrowth } = require("../calculator.js"); // reuse the same tested maths
 
 const app = express();
 app.use(express.json()); // let us read JSON sent in request bodies
 
-// Where saved scenarios live for now: a plain list in the server's memory.
-// Lesson 11 swaps this for a real database.
-const scenarios = [];
-let nextId = 1;
+// A "pool" keeps a few connections to the database open and shares them.
+// The address and password come from the DATABASE_URL setting, never from the code.
+const db = new Pool({ connectionString: process.env.DATABASE_URL });
 
 // GET /api/health: a quick "are you alive?" check
 app.get("/api/health", function (req, res) {
   res.json({ status: "ok" });
 });
 
-// GET /api/scenarios: send back every saved scenario
-app.get("/api/scenarios", function (req, res) {
-  res.json(scenarios);
+// GET /api/scenarios: send back every saved scenario, newest first
+app.get("/api/scenarios", async function (req, res) {
+  const result = await db.query("SELECT * FROM scenarios ORDER BY created_at DESC");
+  res.json(result.rows);
 });
 
 // POST /api/scenarios: save a new scenario
-app.post("/api/scenarios", function (req, res) {
+app.post("/api/scenarios", async function (req, res) {
   const { name, initial, monthly, rate, years } = req.body;
 
   // Never trust what arrives from outside. Check it before saving.
@@ -30,9 +31,15 @@ app.post("/api/scenarios", function (req, res) {
   }
 
   const answer = calculateGrowth(initial, monthly, rate, years);
-  const scenario = { id: nextId++, name, initial, monthly, rate, years, balance: Math.round(answer.balance) };
-  scenarios.push(scenario);
-  res.status(201).json(scenario); // 201 means "created"
+
+  // $1, $2... are placeholders. The pg library sends the values separately,
+  // so nobody can sneak their own SQL in through the name field.
+  const result = await db.query(
+    "INSERT INTO scenarios (name, initial, monthly, rate, years, balance) " +
+      "VALUES ($1, $2, $3, $4, $5, $6) RETURNING *",
+    [name, initial, monthly, rate, years, Math.round(answer.balance)]
+  );
+  res.status(201).json(result.rows[0]); // 201 means "created"
 });
 
 const port = process.env.PORT || 3000;
